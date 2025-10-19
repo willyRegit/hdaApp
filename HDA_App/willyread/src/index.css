@@ -1,0 +1,103 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&family=DM+Serif+Display:ital@0;1&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "DM Serif Display", ui-serif, Georgia, serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+:root {
+  --radius: 1rem;
+  --background: oklch(0.98 0 0);
+  --foreground: oklch(0.16 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0 0);
+  --primary: oklch(0.79 0.15 80);
+  --primary-foreground: oklch(0.18 0 0);
+  --secondary: oklch(0.92 0.05 260);
+  --secondary-foreground: oklch(0.2 0 0);
+  --muted: oklch(0.96 0 0);
+  --muted-foreground: oklch(0.55 0 0);
+  --accent: oklch(0.9 0.12 240);
+  --accent-foreground: oklch(0.2 0 0);
+  --destructive: oklch(0.6 0.22 28);
+  --border: oklch(0.9 0 0);
+  --input: oklch(0.92 0 0);
+  --ring: oklch(0.72 0.06 260);
+}
+
+.dark {
+  --background: oklch(0.15 0 0);
+  --foreground: oklch(0.98 0 0);
+  --card: oklch(0.21 0 0);
+  --card-foreground: oklch(0.98 0 0);
+  --popover: oklch(0.21 0 0);
+  --popover-foreground: oklch(0.98 0 0);
+  --primary: oklch(0.86 0.16 80);
+  --primary-foreground: oklch(0.2 0 0);
+  --secondary: oklch(0.3 0.08 254);
+  --secondary-foreground: oklch(0.98 0 0);
+  --muted: oklch(0.22 0 0);
+  --muted-foreground: oklch(0.72 0 0);
+  --accent: oklch(0.36 0.12 254);
+  --accent-foreground: oklch(0.98 0 0);
+  --destructive: oklch(0.74 0.19 22);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.58 0.06 260);
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground font-sans; }
+}
+
+.bg-bogolan {
+  background-image:
+    radial-gradient(1200px 600px at 50% -10%, color-mix(in oklab, var(--color-primary) 12%, transparent) 0%, transparent 60%),
+    repeating-linear-gradient(45deg, color-mix(in oklab, var(--color-primary) 7%, transparent) 0 2px, transparent 2px 24px),
+    radial-gradient(900px 500px at 100% 0%, color-mix(in oklab, var(--color-accent) 12%, transparent) 0%, transparent 60%);
+}
+
+.brand {
+  @apply bg-gradient-to-r from-[oklch(0.86_0.16_80)] via-[oklch(0.72_0.12_254)] to-[oklch(0.86_0.16_80)] bg-clip-text text-transparent;
+}
+
+.card-glass {
+  @apply backdrop-blur-md bg-white/60 dark:bg-white/5 border border-white/20 dark:border-white/10 shadow-sm;
+}
+
+.tabbar {
+  @apply fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60;
+}
+
+.audio-bar {
+  @apply fixed inset-x-0 bottom-16 z-40 mx-auto max-w-screen-sm rounded-xl p-3 backdrop-blur-md bg-white/60 dark:bg-white/5 border border-white/20 dark:border-white/10 shadow-sm;
+}

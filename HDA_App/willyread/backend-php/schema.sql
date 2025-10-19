@@ -1,0 +1,60 @@
+-- MySQL schema for Willyread
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NULL,
+  name VARCHAR(255) NULL,
+  avatar TEXT NULL,
+  provider ENUM('email','google','facebook','apple') DEFAULT 'email',
+  role ENUM('admin','user') DEFAULT 'admin',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS sessions (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  token VARCHAR(128) NOT NULL UNIQUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  expires_at DATETIME NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS books (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(255) UNIQUE,
+  title VARCHAR(255) NOT NULL,
+  subtitle VARCHAR(255) NULL,
+  series VARCHAR(255) NULL,
+  languages JSON NULL,
+  description MEDIUMTEXT NULL,
+  rating DECIMAL(3,1) NULL,
+  cover_url TEXT NULL,
+  availability_ebook TINYINT(1) DEFAULT 0,
+  availability_audiobook TINYINT(1) DEFAULT 0,
+  availability_music TINYINT(1) DEFAULT 0,
+  physical_link TEXT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS chapters (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  book_id INT NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  order_no INT DEFAULT 0,
+  audio_url TEXT NULL,
+  FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS attachments (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  book_id INT NOT NULL,
+  chapter_id INT NULL,
+  type ENUM('image','video','audio','illustration') NOT NULL,
+  title VARCHAR(255) NULL,
+  url TEXT NOT NULL,
+  lang VARCHAR(8) DEFAULT 'any',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
+  FOREIGN KEY (chapter_id) REFERENCES chapters(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

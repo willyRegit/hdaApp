@@ -1,0 +1,139 @@
+WILLYREAD — GUIDE COMPLET A → Z (TXT)
+
+0) VUE D’ENSEMBLE
+- Frontend: Vite + React (dossier: willyread/)
+- Backend: PHP 8.1+ + MySQL (dossier: willyread/backend-php)
+- Back‑office: pages PHP (Bootstrap) pour gérer Livres / Chapitres / Médias
+- API REST: tokens (table sessions), CORS configurable
+
+1) PRE‑REQUIS
+- Hébergement LWS avec PHP 8.1+ et MySQL
+- Accès FTP + phpMyAdmin
+- Un domaine/sous‑domaine pour l’API (ex: https://api.votre-domaine.tld)
+- Un domaine/sous‑domaine pour l’app (ex: https://app.votre-domaine.tld)
+
+2) DEPLOIEMENT BACKEND (PHP) SUR LWS
+- Uploadez le dossier backend-php/ dans /www (ex: /www/backend-php)
+- Vérifiez que /backend-php/uploads/ est inscriptible (chmod 755/775)
+- .htaccess (fourni) redirige vers api/index.php
+
+Arbo web cible:
+/www/backend-php
+  .htaccess
+  api/index.php
+  admin/*.php
+  config.php
+  schema.sql
+  uploads/
+
+3) CREATION DE LA BASE DE DONNEES
+- Dans le panel LWS, créez une base MySQL et un utilisateur
+- phpMyAdmin → Importer → uploadez backend-php/schema.sql
+Tables: users, sessions, books, chapters, attachments
+
+4) CONFIGURATION BACKEND (backend-php/config.php)
+Editez les constantes:
+DB_HOST=localhost
+DB_NAME=…
+DB_USER=…
+DB_PASS=…
+APP_URL=https://api.votre-domaine.tld
+UPLOAD_DIR=__DIR__/uploads
+UPLOAD_URL=APP_URL.'/backend-php/uploads'
+CORS_ORIGIN=https://app.votre-domaine.tld   (ne pas laisser *)
+TOKEN_TTL_MINUTES=10080   (7 jours)
+
+5) CREER UN COMPTE ADMIN
+Option API (recommandée):
+POST https://api.votre-domaine.tld/backend-php/api/auth/register
+Content-Type: application/json
+{
+  "email":"admin@exemple.com",
+  "name":"Admin",
+  "password":"VotreMDP!"
+}
+Réponse: token + user. Utilisez le token (Authorization: Bearer TOKEN) pour les endpoints admin.
+
+Option phpMyAdmin: insérer un user dans la table users (email, password_hash via password_hash()).
+
+6) BACK‑OFFICE (INTERFACE ADMIN)
+- https://api.votre-domaine.tld/backend-php/admin/login.php
+- Tableau de bord: /admin/index.php
+- Livres: /admin/books.php (CRUD, langues, cover, KDP, ebook/audiobook/music)
+- Médias: /admin/attachments.php (image/video/audio/illustration, fichier ou URL)
+
+7) API REST (BASE = /backend-php/api)
+AUTH
+- POST /auth/register  { email, name, password }
+- POST /auth/login     { email, password } → token
+- GET  /auth/me
+
+LIVRES
+- GET  /books
+- POST /books                 (admin)
+- GET  /books/:id
+- PUT  /books/:id             (admin)
+- DELETE /books/:id           (admin)
+
+CHAPITRES
+- GET  /books/:id/chapters
+- POST /books/:id/chapters    (admin)
+
+MEDIAS (ATTACHMENTS)
+- GET  /attachments?bookId=ID
+- POST /attachments           (admin) { book_id, chapter_id?, type, title?, url, lang? }
+
+UPLOAD FICHIER (admin)
+- POST /upload  (form‑data: file)
+
+Exemple cURL (création livre):
+curl -X POST \
+ -H "Authorization: Bearer TOKEN" \
+ -H "Content-Type: application/json" \
+ -d '{"title":"Mon livre","languages":["fr","en"],"availability_ebook":true}' \
+ https://api.votre-domaine.tld/backend-php/api/books
+
+8) CONNECTER LE FRONTEND
+- Construire l’app:
+  cd willyread
+  bun install
+  bun run build
+- Hébergez le dossier willyread/dist sur votre hébergement (LWS possible)
+- Ajoutez un fichier .env (ou .env.production) à la racine du projet frontend:
+  VITE_API_BASE=https://api.votre-domaine.tld/backend-php/api
+- Remplacez les appels locaux par l’API (auth, livres, chapitres, médias)
+- Assurez-vous que CORS_ORIGIN pointe vers l’URL du frontend
+
+9) SECURITE
+- HTTPS obligatoire (Let’s Encrypt LWS)
+- CORS: n’autoriser que l’URL de l’app
+- Mots de passe: password_hash/password_verify (déjà en place)
+- Sessions: tokens expirent; purgez régulièrement:
+  DELETE FROM sessions WHERE expires_at < NOW();
+- uploads/ non indexable si souhaité (Options -Indexes)
+- Rôles: users.role (admin/user)
+
+10) OAUTH & reCAPTCHA (OPTIONNEL)
+- OAuth (Google/Apple/Facebook): ajouter endpoints serveur + boutons frontend; stocker provider/provider_id
+- reCAPTCHA v3: vérifier côté serveur avant /auth/register ou /auth/login
+
+11) SAUVEGARDES & LOGS
+- Sauvegardes MySQL quotidiennes via LWS + copie de uploads/
+- Logs PHP activés côté LWS (utiles pour debug)
+
+12) DEPANNAGE
+- 500 API: vérifier DB dans config.php, droits uploads/, version PHP
+- 404 API: mod_rewrite + .htaccess actifs
+- CORS: vérifier CORS_ORIGIN + cache navigateur
+- Auth KO: tester /auth/me avec le token
+
+13) ROADMAP CONSEILLEE
+1) Déployer backend + créer admin
+2) Brancher frontend (VITE_API_BASE) et tester /books
+3) Saisir le catalogue via back‑office
+4) Bloquer CORS, activer HTTPS
+5) (Optionnel) OAuth + reCAPTCHA
+6) Sauvegardes / monitoring
+
+14) SUPPORT
+Je peux faire l’installation complète sur LWS et brancher l’app (auth réelle + synchro). Fournissez un compte FTP/DB dédié.

@@ -1,0 +1,27 @@
+-- Analytics tables for Willyread
+
+CREATE TABLE IF NOT EXISTS analytics_sessions (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  sid VARCHAR(64) NOT NULL UNIQUE,
+  user_id INT NULL,
+  user_email VARCHAR(255) NULL,
+  ua TEXT NULL,
+  first_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  last_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX (sid)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS analytics_pageviews (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  sid VARCHAR(64) NOT NULL,
+  path VARCHAR(255) NOT NULL,
+  referrer TEXT NULL,
+  lang VARCHAR(16) NULL,
+  screen_w INT NULL,
+  screen_h INT NULL,
+  tz VARCHAR(64) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX (sid),
+  INDEX (path),
+  INDEX (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
